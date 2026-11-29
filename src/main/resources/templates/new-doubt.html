@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell('Post a doubt', 'overview', ~{::main})}">
+<main id="main" class="content">
+  <header class="page-heading"><div><h1>Post a doubt</h1><p>Your topic tags help us find relevant classmates.</p></div></header>
+  <form class="card fields narrow" th:action="@{/doubts}" method="post">
+    <div th:replace="~{fragments :: notices}"></div>
+    <label>Title<input name="title" required maxlength="100" th:value="${title}" placeholder="When should I use inheritance?"></label>
+    <label>Description<textarea name="description" rows="5" required maxlength="1500" th:text="${description}"
+                                placeholder="What have you tried, and where are you stuck?"></textarea></label>
+    <label>Topic tags<input name="tags" required maxlength="270" th:value="${tags}" placeholder="java, oop, inheritance"
+                           aria-describedby="tag-help">
+      <small id="tag-help">Use up to eight tags separated by commas.</small>
+    </label>
+    <div class="actions"><button class="button">Post and find matches</button><a th:href="@{/}">Cancel</a></div>
+  </form>
+</main>
+</html>

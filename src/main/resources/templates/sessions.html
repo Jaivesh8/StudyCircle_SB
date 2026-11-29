@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell('My sessions', 'sessions', ~{::main})}">
+<main id="main" class="content">
+  <header class="page-heading"><div><h1>My sessions</h1><p>See your study meetings and check what each participant resolved.</p></div></header>
+  <p class="empty" th:if="${meetings.isEmpty()}">You haven’t joined a study session yet.</p>
+  <div th:replace="~{fragments :: meetings(${meetings})}"></div>
+</main>
+</html>

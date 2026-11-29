@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${register ? 'Create an account · StudyCircle' : 'Sign in · StudyCircle'}">StudyCircle</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="access">
+  <main class="access-grid">
+    <section class="access-story">
+      <a class="brand" th:href="@{/login}"><span class="brand-mark" aria-hidden="true"></span>StudyCircle</a>
+      <div>
+        <h1>Find someone to study with.</h1>
+        <p>Find classmates working through the same topics or a volunteer who can help with a doubt.</p>
+      </div>
+    </section>
+    <section class="access-panel">
+      <h2 th:text="${register ? 'Create your account' : 'Sign in'}"></h2>
+      <div th:replace="~{fragments :: notices}"></div>
+      <p class="notice error" th:if="${param.error}" role="alert">The email or password is incorrect.</p>
+      <p class="notice success" th:if="${param.registered}" role="status">Account created. You can sign in now.</p>
+      <p class="notice success" th:if="${param.logout}" role="status">You’ve signed out.</p>
+      <form class="fields" th:action="${register} ? @{/register} : @{/login}" method="post">
+        <label th:if="${register}">Name<input name="name" autocomplete="name" required maxlength="80" th:value="${name}"></label>
+        <label>Email<input name="email" type="email" autocomplete="username" required maxlength="254" th:value="${email}"></label>
+        <label>Password<input name="password" type="password" required maxlength="128"
+                              th:attr="autocomplete=${register ? 'new-password' : 'current-password'},minlength=${register ? 8 : null}"></label>
+        <button class="button" th:text="${register ? 'Create account' : 'Sign in'}"></button>
+      </form>
+      <p class="access-switch" th:if="${register}">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+      <p class="access-switch" th:unless="${register}">New to StudyCircle? <a th:href="@{/register}">Create an account</a></p>
+    </section>
+  </main>
+</body>
+</html>

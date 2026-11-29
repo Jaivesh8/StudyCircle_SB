@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell('Study session', 'sessions', ~{::main})}">
+<main id="main" class="content">
+  <a class="back" th:href="@{/sessions}">Back to my sessions</a>
+  <header class="page-heading">
+    <h1 th:text="${meeting.topic}"></h1>
+    <span class="status" th:classappend="${meeting.held} ? 'done'" th:text="${meeting.held ? 'Session held' : 'Scheduled'}"></span>
+  </header>
+  <div th:replace="~{fragments :: notices}"></div>
+  <section class="card fields">
+    <dl class="facts">
+      <div><dt>When</dt><dd th:text="${meeting.displayTime()}"></dd></div>
+      <div><dt>Where</dt><dd th:text="${meeting.location}"></dd></div>
+      <div><dt>Feedback</dt><dd th:text="|${responses} of ${members.size()} submitted|"></dd></div>
+    </dl>
+    <form th:if="${!meeting.held and meeting.organizerId == meId}"
+          th:action="@{/sessions/{id}/held(id=${meeting.id})}" method="post"><button class="button">Mark as held</button></form>
+  </section>
+  <section class="block">
+    <h2>Participants</h2>
+    <div class="doubt-grid">
+      <article class="card" th:each="member : ${members}">
+        <div class="card-top">
+          <span th:text="${member.studentId == meeting.organizerId ? 'Organizer' : (member.doubtId == null ? 'Volunteer helper' : 'Study partner')}"></span>
+        </div>
+        <h3 th:text="${member.name}"></h3>
+        <p class="muted" th:if="${member.feedback == null}">Feedback pending</p>
+        <div th:if="${member.feedback != null}" th:with="feedback=${member.feedback}">
+          <span class="status" th:classappend="${feedback.outcome.name() == 'RESOLVED'} ? 'done'"
+                th:text="${feedback.outcome.label()}"></span>
+          <p class="muted" th:if="${feedback.before != null}" th:text="|Confidence: ${feedback.before}/5 before, ${feedback.after}/5 after|"></p>
+          <p class="description" th:unless="${feedback.note.isBlank()}" th:text="${feedback.note}"></p>
+        </div>
+      </article>
+    </div>
+  </section>
+  <form class="card fields narrow block" th:if="${meeting.held and mine.feedback == null}"
+        th:action="@{/sessions/{id}/feedback(id=${meeting.id})}" method="post">
+    <h2>Share your feedback</h2>
+    <label>Outcome<select name="outcome" required>
+      <option value="">Choose an outcome</option>
+      <option th:each="outcome : ${outcomes}" th:value="${outcome.name()}" th:text="${outcome.label()}"></option>
+    </select></label>
+    <div th:if="${mine.doubtId != null}">
+      <div class="form-grid">
+        <label>Confidence before<input type="number" name="before" min="1" max="5"></label>
+        <label>Confidence after<input type="number" name="after" min="1" max="5"></label>
+      </div>
+      <p class="muted">Optional. Enter both ratings from 1 to 5 or leave both blank. Choosing Resolved closes your doubt.</p>
+    </div>
+    <label>Notes <small>Optional</small><textarea name="note" maxlength="600" rows="3"></textarea></label>
+    <div class="actions"><button class="button">Submit feedback</button></div>
+  </form>
+</main>
+</html>

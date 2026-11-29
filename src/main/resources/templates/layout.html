@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="shell(title, active, content)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${title} · StudyCircle|">StudyCircle</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true"></span>StudyCircle</a>
+      <nav aria-label="Main navigation">
+        <a th:href="@{/}" th:classappend="${active == 'overview'} ? 'current'"
+           th:attr="aria-current=${active == 'overview'} ? 'page'">Overview</a>
+        <a th:href="@{/explore}" th:classappend="${active == 'explore'} ? 'current'"
+           th:attr="aria-current=${active == 'explore'} ? 'page'">Explore doubts</a>
+        <a th:href="@{/sessions}" th:classappend="${active == 'sessions'} ? 'current'"
+           th:attr="aria-current=${active == 'sessions'} ? 'page'">My sessions</a>
+        <a th:href="@{/topics}" th:classappend="${active == 'topics'} ? 'current'"
+           th:attr="aria-current=${active == 'topics'} ? 'page'">Helper topics</a>
+      </nav>
+      <div class="account">
+        <span th:text="${meName}"></span>
+        <form th:action="@{/logout}" method="post"><button class="text-button">Sign out</button></form>
+      </div>
+    </aside>
+    <main th:replace="${content}"></main>
+  </div>
+</body>
+</html>

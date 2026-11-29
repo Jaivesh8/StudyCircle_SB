@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell('Overview', 'overview', ~{::main})}">
+<main id="main" class="content">
+  <header class="hero">
+    <div>
+      <h1 th:text="|Hi, ${meName}|"></h1>
+      <p>What are you working through today?</p>
+    </div>
+    <a class="button" th:href="@{/doubts/new}">Post a doubt</a>
+  </header>
+  <section class="block">
+    <h2>My doubts</h2>
+    <p class="empty" th:if="${doubts.isEmpty()}">Post your first doubt to find classmates studying similar topics.</p>
+    <div th:replace="~{fragments :: doubts(${doubts}, true)}"></div>
+  </section>
+  <section class="block">
+    <div class="section-heading"><h2>Recent sessions</h2><a th:href="@{/sessions}">All sessions</a></div>
+    <p class="empty" th:if="${meetings.isEmpty()}">Your study sessions will appear here.</p>
+    <div th:replace="~{fragments :: meetings(${meetings})}"></div>
+  </section>
+</main>
+</html>

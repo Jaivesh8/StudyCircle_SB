@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudyCircle</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="access">
+  <main class="card fields error-page">
+    <h1 th:text="${status == 404 ? 'Page not found' : (status == 403 ? 'Access denied' : (status == 409 ? 'This doubt is already resolved' : 'Something went wrong'))}"></h1>
+    <p th:text="${status == 403 ? 'You may need to sign back in, or you might not have access to this action.' : 'Return to your overview and try again.'}"></p>
+    <div><a class="button" th:href="@{/}">Go to overview</a></div>
+  </main>
+</body>
+</html>

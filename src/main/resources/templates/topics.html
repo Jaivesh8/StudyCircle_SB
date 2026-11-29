@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell('Helper topics', 'topics', ~{::main})}">
+<main id="main" class="content">
+  <header class="page-heading"><div><h1>Helper topics</h1><p>Choose topics you can explain to classmates.</p></div></header>
+  <form class="card fields narrow" th:action="@{/topics}" method="post">
+    <div th:replace="~{fragments :: notices}"></div>
+    <label>Topics I can help with<input name="tags" th:value="${tags}" maxlength="270" placeholder="java, arrays, recursion"
+                                      aria-describedby="topic-help">
+      <small id="topic-help">Use up to eight comma-separated tags. Clear the field to remove your helper topics.</small>
+    </label>
+    <div class="actions"><button class="button">Save topics</button></div>
+  </form>
+</main>
+</html>

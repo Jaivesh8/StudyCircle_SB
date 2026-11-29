@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell('Explore doubts', 'explore', ~{::main})}">
+<main id="main" class="content">
+  <header class="page-heading">
+    <div><h1>Explore doubts</h1><p>See what classmates are working on.</p></div>
+    <a class="button" th:href="@{/doubts/new}">Post a doubt</a>
+  </header>
+  <p class="empty" th:if="${doubts.isEmpty()}">There are no open doubts yet.</p>
+  <div th:replace="~{fragments :: doubts(${doubts}, true)}"></div>
+</main>
+</html>

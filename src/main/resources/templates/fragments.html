@@ -1,0 +1,48 @@
+<div xmlns:th="http://www.thymeleaf.org">
+  <div th:fragment="notices">
+    <p class="notice error" role="alert" th:if="${problem}" th:text="${problem}"></p>
+    <p class="notice success" role="status" th:if="${notice}" th:text="${notice}"></p>
+  </div>
+
+  <div class="doubt-grid" th:fragment="doubts(items, showMatchesLink)">
+    <article class="card doubt" th:each="doubt : ${items}">
+      <div class="card-top">
+        <span th:text="${doubt.ownerId == meId ? 'Your doubt' : doubt.owner}"></span>
+        <span class="status" th:classappend="${doubt.resolved} ? 'done'"
+              th:text="${doubt.resolved ? 'Resolved' : 'Open'}"></span>
+      </div>
+      <h3 th:text="${doubt.title}"></h3>
+      <p class="description" th:text="${doubt.description}"></p>
+      <ul class="tags" aria-label="Topics">
+        <li th:each="tag : ${doubt.tags}" th:text="${tag}"></li>
+      </ul>
+      <a class="text-link" th:if="${showMatchesLink and doubt.ownerId == meId and !doubt.resolved}"
+         th:href="@{/doubts/{id}/matches(id=${doubt.id})}">Find matches</a>
+    </article>
+  </div>
+
+  <div class="meeting-list" th:fragment="meetings(items)">
+    <article th:each="meeting : ${items}" class="card meeting-summary">
+      <div>
+        <h3><a class="title-link" th:href="@{/sessions/{id}(id=${meeting.id})}" th:text="${meeting.topic}"></a></h3>
+        <p th:text="|${meeting.displayTime()} · ${meeting.location}|"></p>
+      </div>
+      <span class="status" th:classappend="${meeting.held} ? 'done'"
+            th:text="${meeting.held ? 'Held' : 'Scheduled'}"></span>
+    </article>
+  </div>
+
+  <div class="match-list" th:fragment="options(items, empty)">
+    <p class="empty" th:if="${items.isEmpty()}" th:text="${empty}"></p>
+    <label class="match-option" th:each="match : ${items}">
+      <input type="checkbox" name="member" th:value="${match.key()}"
+             th:checked="${selected != null and selected.contains(match.key())}">
+      <span>
+        <strong th:text="${match.name}"></strong>
+        <small th:text="${match.detail}"></small>
+        <small th:text="|Shared: ${#strings.listJoin(match.shared, ', ')}|"></small>
+      </span>
+      <span class="score" th:text="|${match.score}%|"></span>
+    </label>
+  </div>
+</div>
