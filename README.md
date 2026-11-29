@@ -1,6 +1,13 @@
-# StudyCircle with Spring Boot
+# StudyCircle
 
-StudyCircle helps students find classmates working on related doubts or volunteers who can explain a topic. This version is a standalone Spring Boot project with its own MySQL database.
+StudyCircle is a peer learning web application built with Spring Boot and MySQL. Students can find classmates working on similar questions or volunteers who can explain a topic. After a study session, each participant can record which questions were resolved.
+
+## Features
+
+- Post a doubt with topic tags and browse open doubts.
+- Find study partners with related questions and volunteers with relevant helper topics. Matches are ranked by how many of the original doubt’s tags they cover.
+- Schedule a session for two to four participants, including the organizer.
+- Submit individual feedback after the organizer marks the session as held. A **Resolved** response closes the responding student’s linked doubt.
 
 ## Run on Windows
 
@@ -27,7 +34,7 @@ $env:STUDYCIRCLE_SPRING_DB_PASSWORD = [System.Net.NetworkCredential]::new('', (R
 
 With Maven installed, use `mvn package` and `java -jar target/studycircle-1.0.0.jar` to build and launch against the configured MySQL server on any supported OS.
 
-## Demo with three students
+## Example workflow
 
 1. Register **Diya**, sign in, and post a question about polymorphism with `java, oop, polymorphism`. Sign out.
 2. Register **Kabir**, sign in, and save `java, oop` under **Helper topics**. Sign out.
@@ -35,19 +42,21 @@ With Maven installed, use `mvn package` and `java -jar target/studycircle-1.0.0.
 4. Select both classmates, pick a future date and a meeting place, and create the session. Mark it as held as Aarav.
 5. Log in as each student to give feedback. **Resolved** closes that student’s linked doubt. **Partly resolved** and **Still open** keep the doubt open. Volunteers can give feedback without closing anyone else’s doubt.
 
-## Code map for your viva
+## Architecture
+
+Spring Boot runs the application on embedded Tomcat. Spring MVC routes browser requests to the controller, which passes data to Thymeleaf templates. The service applies the application’s rules, and the repository uses Spring JDBC to read and write MySQL records. Spring Security handles sign-in, sessions, and CSRF protection.
 
 | File | Role |
 |---|---|
-| `pom.xml` | Maven dependencies and the Spring Boot packaging plugin |
-| `StudyCircleApplication.java` | Starts Spring Boot and embedded Tomcat |
-| `WebController.java` | Spring MVC maps URLs using `@GetMapping` and `@PostMapping`. The controller passes data to templates. |
-| `StudyCircleService.java` | Account validation, authorization checks, session rules, and `@Transactional` writes |
-| `StudyCircleRepository.java` | SQL queries and writes through Spring JDBC’s `JdbcTemplate` |
-| `Matching.java` | Java set intersection. The score is shared tags divided by original doubt tags, rounded to a percentage. |
-| `Models.java` | Java records for students, doubts, matches, meetings, and feedback |
-| `SecurityConfig.java` | Spring Security sign-in, session authentication, CSRF protection, and salted PBKDF2 password hashing |
-| `templates/` and `static/css/` | Thymeleaf generates HTML from the controller’s data. CSS styles it in the browser. |
-| `schema.sql` | Tables, foreign keys, and one-feedback-per-participant constraint |
+| [`pom.xml`](pom.xml) | Maven dependencies and the Spring Boot packaging plugin |
+| [`StudyCircleApplication.java`](src/main/java/org/studycircle/StudyCircleApplication.java) | Application entry point |
+| [`WebController.java`](src/main/java/org/studycircle/WebController.java) | Route mappings, form handling, and view models |
+| [`StudyCircleService.java`](src/main/java/org/studycircle/StudyCircleService.java) | Validation, session rules, and transactional writes |
+| [`StudyCircleRepository.java`](src/main/java/org/studycircle/StudyCircleRepository.java) | Parameterized SQL and record mapping through `JdbcTemplate` |
+| [`Matching.java`](src/main/java/org/studycircle/Matching.java) | Tag normalization and match ranking |
+| [`Models.java`](src/main/java/org/studycircle/Models.java) | Java records for students, doubts, matches, sessions, and feedback |
+| [`SecurityConfig.java`](src/main/java/org/studycircle/SecurityConfig.java) | Access rules and salted PBKDF2 password hashing |
+| [`templates/`](src/main/resources/templates) and [`static/css/`](src/main/resources/static/css) | Server-rendered HTML and browser styles |
+| [`schema.sql`](src/main/resources/schema.sql) | MySQL tables, relationships, and feedback constraints |
 
-In the viva, trace one action through the layers. **Post and find matches** sends a POST to the controller. The service validates the tags. The repository saves the doubt and tags in one transaction. The controller redirects to the matches page, where Java calculates coverage and Thymeleaf renders the results.
+When a student posts a doubt, the service validates the input and the repository saves the doubt and its tags in one transaction. The controller then redirects to the matches page. Java calculates the tag overlap, and Thymeleaf renders the results.
